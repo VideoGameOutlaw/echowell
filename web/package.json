@@ -1,0 +1,12 @@
+{
+  "name": "echowell-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "sh ../scripts/build-web.sh",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0"
+  }
+}

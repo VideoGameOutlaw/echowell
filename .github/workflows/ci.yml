@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_call:
+
+jobs:
+  rust:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Tests (image sources vs Allen & Berkley, ray tracing vs Eyring, ISO 3382 analysis, pinned IR bytes)
+        run: cargo test --workspace --release
+      - name: Planted bugs
+        run: sh scripts/planted-bugs.sh
+      - name: Impulse response bytes are identical on every platform
+        run: |
+          cargo build --release
+          ./target/release/echowell ir examples/hall.txt --rays 1000 -o hall.wav | tee ir.txt
+          grep -q "fnv1a64 6e864a02c15162c6" ir.txt || { echo "IR fingerprint differs"; exit 1; }
+          ./target/release/echowell analyse hall.wav
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the page
+        run: sh scripts/build-web.sh
+      - name: Browser tests (Web Audio is stubbed; nothing plays)
+        working-directory: web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test

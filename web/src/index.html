@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echowell: room acoustics in the browser</title>
+<meta name="description" content="Image sources, ray tracing and impulse responses for rooms, compiled from Rust to WebAssembly.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Echowell</h1>
+  <p class="lede">Drop a sound into a room and follow it: image sources for the first reflections, ray tracing for the reverberant tail, and the decay measured the way ISO&nbsp;3382 asks.</p>
+</header>
+<main>
+  <section class="panel controls" aria-labelledby="room-h">
+    <h2 id="room-h">Room</h2>
+    <label class="field">Preset
+      <select id="preset">
+        <option value="classroom">Classroom</option>
+        <option value="hall">Concert hall (shoebox)</option>
+        <option value="nave">Cathedral nave</option>
+      </select>
+    </label>
+    <label class="field">Length <output id="len-out"></output>
+      <input id="len" type="range" min="4" max="60" step="0.5">
+    </label>
+    <label class="field">Width <output id="wid-out"></output>
+      <input id="wid" type="range" min="3" max="40" step="0.5">
+    </label>
+    <label class="field">Wall height <output id="hei-out"></output>
+      <input id="hei" type="range" min="2.5" max="25" step="0.5">
+    </label>
+    <label class="field">Rays per band
+      <select id="rays">
+        <option value="500">500 (fast)</option>
+        <option value="1500" selected>1500</option>
+        <option value="4000">4000 (slow)</option>
+      </select>
+    </label>
+    <fieldset class="xyz">
+      <legend>Source <span class="dot src" aria-hidden="true"></span></legend>
+      <label>x <input id="sx" type="number" step="0.1" aria-label="Source x"></label>
+      <label>y <input id="sy" type="number" step="0.1" aria-label="Source y"></label>
+      <label>z <input id="sz" type="number" step="0.1" aria-label="Source z"></label>
+    </fieldset>
+    <fieldset class="xyz">
+      <legend>Receiver <span class="dot rcv" aria-hidden="true"></span></legend>
+      <label>x <input id="rx" type="number" step="0.1" aria-label="Receiver x"></label>
+      <label>y <input id="ry" type="number" step="0.1" aria-label="Receiver y"></label>
+      <label>z <input id="rz" type="number" step="0.1" aria-label="Receiver z"></label>
+    </fieldset>
+    <div class="buttons">
+      <button id="play" type="button">Play a clap</button>
+    </div>
+    <p id="status" role="status" aria-label="Simulation status" class="status">Loading the simulator&hellip;</p>
+  </section>
+  <section class="panel view" aria-labelledby="view-h">
+    <h2 id="view-h">Chamber</h2>
+    <div class="toggles">
+      <label><input id="show-rays" type="checkbox" checked> Rays</label>
+      <label><input id="show-images" type="checkbox" checked> Image sources</label>
+    </div>
+    <canvas id="scene" role="img" aria-label="Isometric view of the room with source, receiver, rays and image sources"></canvas>
+    <p class="hint">Drag the amber source or the pale receiver across the floor.</p>
+  </section>
+  <section class="panel decay" aria-labelledby="decay-h">
+    <h2 id="decay-h">Energy decay</h2>
+    <canvas id="edc" role="img" aria-label="Energy decay curves per octave band"></canvas>
+    <div class="table-wrap">
+      <table id="results">
+        <caption>Simulated reverberation per octave band against the Sabine and Eyring formulas</caption>
+        <thead><tr><th scope="col">Band</th><th scope="col">T30</th><th scope="col">EDT</th><th scope="col">C80</th><th scope="col">Sabine</th><th scope="col">Eyring</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p id="facts" class="facts"></p>
+  </section>
+  <details class="panel file">
+    <summary>Room file</summary>
+    <pre id="room-text"></pre>
+  </details>
+</main>
+<footer>
+  <p>Geometric acoustics ignores diffraction and is not valid below the Schroeder frequency. Built by Claude Opus 5.5, published as an experiment. <a href="https://github.com/VideoGameOutlaw/echowell">Source</a></p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

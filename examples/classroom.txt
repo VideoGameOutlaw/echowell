@@ -1,0 +1,10 @@
+# A 9 x 7 x 3 m classroom with an absorbing ceiling. The floor scattering
+# stands in for desks and chairs, which the geometry leaves out.
+# Absorption values are typical textbook figures, 125 Hz to 4 kHz.
+material plaster   absorption 0.02 0.02 0.03 0.04 0.05 0.05 scattering 0.30
+material tiles     absorption 0.50 0.70 0.60 0.70 0.70 0.50 scattering 0.20
+material linoleum  absorption 0.02 0.03 0.03 0.03 0.03 0.02 scattering 0.70
+air 20 50
+shoebox 9 7 3 walls=plaster ceiling=tiles floor=linoleum
+source 1.5 3.5 1.6
+receiver 6.6 2.4 1.2

@@ -1,0 +1,9 @@
+# A shoebox concert hall, 40 x 22 x 16 m (about 14,000 m3), with an
+# occupied audience floor and plastered, panelled walls.
+material audience  absorption 0.60 0.74 0.88 0.96 0.93 0.85 scattering 0.60
+material panels    absorption 0.14 0.10 0.06 0.08 0.10 0.10 scattering 0.30
+material plaster   absorption 0.10 0.08 0.05 0.04 0.04 0.04 scattering 0.30
+air 20 50
+shoebox 40 22 16 walls=panels ceiling=plaster floor=audience
+source 6 11 1.8
+receiver 27 7.5 1.3
